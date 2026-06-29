@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<title>AutoParts Inventory System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: #eceff4;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 20px;
+    min-height: 100vh;
+}
+
+.container { width: 900px; }
+
+.header {
+    background: #2b2d42;
+    border-radius: 16px 16px 0 0;
+    padding: 28px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-left .shop-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #8d99ae;
+    margin-bottom: 5px;
+}
+
+.header-left h1 {
+    font-size: 21px;
+    font-weight: 800;
+    color: #edf2f4;
+}
+
+.header-stats { display: flex; gap: 12px; }
+
+.stat-box {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 10px 20px;
+    text-align: center;
+    min-width: 88px;
+}
+
+.stat-box .stat-num {
+    font-size: 24px;
+    font-weight: 800;
+    color: #ef233c;
+}
+
+.stat-box .stat-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #8d99ae;
+    margin-top: 2px;
+}
+
+.body {
+    background: #fff;
+    padding: 30px;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 8px 32px rgba(43,45,66,0.10);
+}
+
+.section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #8d99ae;
+    margin-bottom: 14px;
+}
+
+.form-grid-3 {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.form-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+
+.form-group label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #8d99ae;
+}
+
+input, select {
+    padding: 11px 13px;
+    font-size: 14px;
+    border: 1.5px solid #dee2e6;
+    border-radius: 8px;
+    background: #f8f9fa;
+    color: #2b2d42;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input::placeholder { color: #adb5bd; }
+
+input:focus, select:focus {
+    border-color: #2b2d42;
+    box-shadow: 0 0 0 3px rgba(43,45,66,0.08);
+    background: #fff;
+}
+
+.form-buttons { display: flex; gap: 10px; margin-top: 6px; }
+
+button {
+    padding: 11px 24px;
+    border: none;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.5px;
+    transform: skew(-10deg);
+}
+
+button span { display: inline-block; transform: skew(10deg); }
+
+button:hover {
+    transform: skew(-10deg) translateY(-2px);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+}
+
+button:active { transform: skew(-10deg) translateY(0); }
+
+.btn-add    { background: #2b2d42; }
+.btn-clear  { background: #8d99ae; }
+.btn-sync   { background: #ef233c; }
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: skew(-10deg);
+}
+
+#message {
+    margin: 14px 0 0;
+    padding: 11px 16px;
+    background: #f8f9fa;
+    border-left: 4px solid #2b2d42;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2b2d42;
+    display: none;
+}
+
+#syncStatus {
+    font-size: 12px;
+    color: #8d99ae;
+    margin-top: 8px;
+    display: none;
+}
+
+hr {
+    border: none;
+    border-top: 1.5px solid #eceff4;
+    margin: 24px 0;
+}
+
+.toolbar { display: flex; gap: 12px; margin-bottom: 14px; align-items: center; }
+.toolbar input  { flex: 1; }
+.toolbar select { width: 180px; }
+
+.table-wrapper {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1.5px solid #eceff4;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+table th {
+    background: #2b2d42;
+    color: #edf2f4;
+    padding: 12px 10px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+table th:first-child { border-radius: 8px 0 0 0; }
+table th:last-child  { border-radius: 0 8px 0 0; }
+
+table td {
+    border-bottom: 1.5px solid #eceff4;
+    padding: 11px 10px;
+    text-align: center;
+    color: #2b2d42;
+}
+
+table tbody tr:last-child td { border-bottom: none; }
+table tbody tr:hover { background: #f8f9fa; }
+
+.badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.badge-in-stock { background: #d3f9d8; color: #1a6b3c; }
+.badge-low      { background: #fff3cd; color: #856404; }
+.badge-out      { background: #ffe0e0; color: #b91c1c; }
+
+.action-btn {
+    padding: 5px 13px;
+    font-size: 11px;
+    font-weight: 700;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 0 2px;
+    transform: skew(0);
+    transition: opacity 0.2s, transform 0.15s;
+}
+
+.action-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+}
+
+.btn-edit-row   { background: #2b2d42; color: #fff; }
+.btn-delete-row { background: #ef233c; color: #fff; }
+
+.empty-table {
+    text-align: center;
+    color: #adb5bd;
+    padding: 30px;
+    font-size: 13px;
+}
+
+.log-wrapper {
+    max-height: 200px;
+    overflow-y: auto;
+    border-radius: 10px;
+    border: 1.5px solid #eceff4;
+}
+
+.log-wrapper table th {
+    background: #eceff4;
+    color: #8d99ae;
+    border-radius: 0;
+}
+
+.tx-add    { color: #1a6b3c; font-weight: 700; }
+.tx-update { color: #856404; font-weight: 700; }
+.tx-delete { color: #b91c1c; font-weight: 700; }
+
+#loadingOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(43,45,66,0.45);
+    z-index: 999;
+    justify-content: center;
+    align-items: center;
+}
+
+#loadingOverlay.active { display: flex; }
+
+.spinner {
+    width: 44px;
+    height: 44px;
+    border: 5px solid #edf2f4;
+    border-top-color: #ef233c;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+</head>
+<body>
+
+<div id="loadingOverlay">
+    <div class="spinner"></div>
+</div>
+
+<div class="container">
+
+    <div class="header">
+        <div class="header-left">
+            <div class="shop-label">Inventory Management System</div>
+            <h1>⚙️ AutoParts &amp; Supplies</h1>
+        </div>
+        <div class="header-stats">
+            <div class="stat-box">
+                <div class="stat-num" id="statTotal">0</div>
+                <div class="stat-label">Total Items</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="statLow">0</div>
+                <div class="stat-label">Low Stock</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="statOut">0</div>
+                <div class="stat-label">Out of Stock</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="body">
+
+        <div class="section-label">Add / Edit Part</div>
+
+        <div class="form-grid-3">
+            <div class="form-group">
+                <label>Part Name</label>
+                <input type="text" id="partName" placeholder="e.g. Brake Pad">
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="partCategory">
+                    <option value="">-- Select --</option>
+                    <option>Engine Parts</option>
+                    <option>Brake System</option>
+                    <option>Suspension</option>
+                    <option>Electrical</option>
+                    <option>Filters</option>
+                    <option>Transmission</option>
+                    <option>Body Parts</option>
+                    <option>Tires &amp; Wheels</option>
+                    <option>Lighting</option>
+                    <option>Accessories</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Quantity</label>
+                <input type="number" id="partQty" placeholder="0" min="0">
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Unit Price (₱)</label>
+                <input type="number" id="partPrice" placeholder="0.00" min="0">
+            </div>
+            <div class="form-group">
+                <label>Description (optional)</label>
+                <input type="text" id="partDesc" placeholder="e.g. Front axle, fits Toyota Vios">
+            </div>
+        </div>
+
+        <div class="form-buttons">
+            <button class="btn-add"  id="btnAdd"   onclick="addPart()"><span>+ Add Part</span></button>
+            <button class="btn-clear"              onclick="clearForm()"><span>Clear</span></button>
+            <button class="btn-sync"               onclick="syncFromSheets()"><span>↻ Sync</span></button>
+        </div>
+
+        <div id="message"></div>
+        <div id="syncStatus"></div>
+
+        <hr>
+
+        <div class="section-label">Parts Inventory</div>
+        <div class="toolbar">
+            <input type="text" id="searchInput" placeholder="Search by part name or description..." oninput="renderTable()">
+            <select id="filterCategory" onchange="renderTable()">
+                <option value="">All Categories</option>
+                <option>Engine Parts</option>
+                <option>Brake System</option>
+                <option>Suspension</option>
+                <option>Electrical</option>
+                <option>Filters</option>
+                <option>Transmission</option>
+                <option>Body Parts</option>
+                <option>Tires &amp; Wheels</option>
+                <option>Lighting</option>
+                <option>Accessories</option>
+            </select>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Part Name</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Qty</th>
+                        <th>Unit Price</th>
+                        <th>Total Value</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="inventoryBody">
+                    <tr><td colspan="9" class="empty-table">Click "↻ Sync" to load data.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <hr>
+
+        <div class="section-label">Transaction Log</div>
+        <div class="log-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Date &amp; Time</th>
+                        <th>Action</th>
+                        <th>Part Name</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody id="logBody">
+                    <tr><td colspan="5" class="empty-table">No transactions yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxy7Mciqn_TAEPglCOHZk_oz96zirtOYChQASEi97dIthwYzgRTa9NESK4zvVXm2v_q/exec";
+
+let inventory      = [];
+let transactionLog = [];
+let editId         = null;
+
+
+const getStockStatus = function(qty) {
+    if (qty <= 0) return { label: "Out of Stock", cls: "badge-out" };
+    if (qty <= 5) return { label: "Low Stock",    cls: "badge-low" };
+    return             { label: "In Stock",       cls: "badge-in-stock" };
+};
+
+const getFormValues = function() {
+    return {
+        name:     document.getElementById("partName").value.trim(),
+        category: document.getElementById("partCategory").value,
+        qty:      parseInt(document.getElementById("partQty").value),
+        price:    parseFloat(document.getElementById("partPrice").value),
+        desc:     document.getElementById("partDesc").value.trim()
+    };
+};
+
+const validateForm = function(data) {
+    if (!data.name)                           return "Part name is required.";
+    if (!data.category)                       return "Please select a category.";
+    if (isNaN(data.qty)   || data.qty < 0)   return "Enter a valid quantity.";
+    if (isNaN(data.price) || data.price < 0) return "Enter a valid unit price.";
+    return null;
+};
+
+const showMessage = function(msg, isError = false) {
+    let el = document.getElementById("message");
+    el.style.display     = "block";
+    el.style.borderColor = isError ? "#ef233c" : "#2b2d42";
+    el.style.color       = isError ? "#b91c1c" : "#2b2d42";
+    el.textContent       = msg;
+    setTimeout(() => { el.style.display = "none"; }, 3500);
+};
+
+const showSyncStatus = function(msg) {
+    let el = document.getElementById("syncStatus");
+    el.style.display = "block";
+    el.textContent   = msg;
+    setTimeout(() => { el.style.display = "none"; }, 3500);
+};
+
+const clearForm = function() {
+    ["partName","partQty","partPrice","partDesc"]
+        .forEach(id => document.getElementById(id).value = "");
+    document.getElementById("partCategory").value = "";
+    document.getElementById("message").style.display = "none";
+    document.querySelector("#btnAdd span").textContent = "+ Add Part";
+    editId = null;
+};
+
+const setLoading = function(state) {
+    document.getElementById("loadingOverlay").classList.toggle("active", state);
+};
+
+const updateStats = function() {
+    let low = inventory.filter(p => p.qty > 0 && p.qty <= 5).length;
+    let out = inventory.filter(p => p.qty <= 0).length;
+    document.getElementById("statTotal").textContent = inventory.length;
+    document.getElementById("statLow").textContent   = low;
+    document.getElementById("statOut").textContent   = out;
+};
+
+const renderTable = function() {
+    let search   = document.getElementById("searchInput").value.toLowerCase();
+    let category = document.getElementById("filterCategory").value;
+
+    let filtered = inventory.filter(function(p) {
+        let matchSearch   = p.name.toLowerCase().includes(search) ||
+                            (p.desc || "").toLowerCase().includes(search);
+        let matchCategory = category === "" || p.category === category;
+        return matchSearch && matchCategory;
+    });
+
+    let tbody = document.getElementById("inventoryBody");
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="empty-table">No parts found.</td></tr>`;
+        return;
+    }
+
+    let rows = "";
+    filtered.forEach(function(p, i) {
+        let status = getStockStatus(p.qty);
+        let total  = (p.qty * p.price).toFixed(2);
+
+        rows += `
+        <tr>
+            <td>${i + 1}</td>
+            <td><strong>${p.name}</strong></td>
+            <td>${p.category}</td>
+            <td>${p.desc || "—"}</td>
+            <td>${p.qty}</td>
+            <td>₱${parseFloat(p.price).toFixed(2)}</td>
+            <td>₱${total}</td>
+            <td><span class="badge ${status.cls}">${status.label}</span></td>
+            <td>
+                <button class="action-btn btn-edit-row"   onclick="editPart('${p.id}')">Edit</button>
+                <button class="action-btn btn-delete-row" onclick="deletePart('${p.id}', '${p.name}')">Delete</button>
+            </td>
+        </tr>`;
+    });
+
+    tbody.innerHTML = rows;
+};
+
+const renderLog = function() {
+    let tbody = document.getElementById("logBody");
+
+    if (transactionLog.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-table">No transactions yet.</td></tr>`;
+        return;
+    }
+
+    let rows = "";
+    transactionLog.forEach(function(t, i) {
+        let cls = t.action === "ADD"    ? "tx-add"
+                : t.action === "UPDATE" ? "tx-update"
+                :                        "tx-delete";
+        rows += `
+        <tr>
+            <td>${i + 1}</td>
+            <td>${t.datetime}</td>
+            <td class="${cls}">${t.action}</td>
+            <td>${t.partName}</td>
+            <td>${t.details}</td>
+        </tr>`;
+    });
+
+    tbody.innerHTML = rows;
+};
+
+const postToSheets = function(payload) {
+    return fetch(WEB_APP_URL, {
+        method: "POST",
+        body:   JSON.stringify(payload)
+    }).then(r => r.json());
+};
+
+
+function syncFromSheets() {
+    setLoading(true);
+    fetch(`${WEB_APP_URL}?action=getAll`)
+        .then(r => r.json())
+        .then(function(data) {
+            if (data.success) {
+                inventory      = data.parts;
+                transactionLog = data.logs;
+                renderTable();
+                renderLog();
+                updateStats();
+                showSyncStatus(`✔ Synced ${inventory.length} part(s) from Google Sheets.`);
+            } else {
+                showMessage("Sync failed: " + data.message, true);
+            }
+        })
+        .catch(function() {
+            showMessage("Connection error. Check your Web App URL.", true);
+        })
+        .finally(function() {
+            setLoading(false);
+        });
+}
+
+function addPart() {
+    let data  = getFormValues();
+    let error = validateForm(data);
+    if (error) { showMessage(error, true); return; }
+
+    setLoading(true);
+
+    let payload = editId
+        ? { action: "update", id: editId, ...data }
+        : { action: "add",                ...data };
+
+    postToSheets(payload)
+        .then(function(res) {
+            if (res.success) {
+                showMessage(res.message);
+                clearForm();
+                syncFromSheets();
+            } else {
+                showMessage(res.message, true);
+                setLoading(false);
+            }
+        })
+        .catch(function() {
+            showMessage("Connection error. Check your Web App URL.", true);
+            setLoading(false);
+        });
+}
+
+function editPart(id) {
+    let p = inventory.find(x => x.id === id);
+    if (!p) return;
+
+    document.getElementById("partName").value     = p.name;
+    document.getElementById("partCategory").value = p.category;
+    document.getElementById("partQty").value      = p.qty;
+    document.getElementById("partPrice").value    = p.price;
+    document.getElementById("partDesc").value     = p.desc || "";
+    editId = id;
+    document.querySelector("#btnAdd span").textContent = "✔ Save Changes";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function deletePart(id, name) {
+    if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+
+    setLoading(true);
+    postToSheets({ action: "delete", id })
+        .then(function(res) {
+            if (res.success) {
+                showMessage(res.message);
+                syncFromSheets();
+            } else {
+                showMessage(res.message, true);
+                setLoading(false);
+            }
+        })
+        .catch(function() {
+            showMessage("Connection error. Check your Web App URL.", true);
+            setLoading(false);
+        });
+}
+
+window.onload = function() {
+    if (WEB_APP_URL !== "YOUR_WEB_APP_URL_HERE") {
+        syncFromSheets();
+    }
+};
+
+</script>
+
+</body>
+</html>
